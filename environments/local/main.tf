@@ -21,11 +21,11 @@ locals {
 resource "docker_container" "nodes" {
   for_each = local.nodes
 
-  name         = "talos-${each.key}"
-  hostname     = "talos-${each.key}"
-  image        = docker_image.talos.image_id
-  privileged   = true
-  env          = ["PLATFORM=container"]
+  name       = "talos-${each.key}"
+  hostname   = "talos-${each.key}"
+  image      = docker_image.talos.image_id
+  privileged = true
+  env        = ["PLATFORM=container"]
 
   tmpfs = {
     "/run"    = ""
