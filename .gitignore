@@ -1,0 +1,37 @@
+# Lokale Verzeichnisse mit Provider-Plugins und Modulen
+.terraform/
+
+# Lokale OpenTofu-Verzeichnisse (falls spezifisch genutzt)
+.tofu/
+
+# Statusdateien (enthalten sensible Infrastruktur-Daten und Geheimnisse)
+*.tfstate
+*.tfstate.*
+
+# Crash-Logs von OpenTofu / Terraform
+crash.log
+crash.*.log
+
+# Variablen-Dateien (enthalten Passwörter, API-Keys und Secrets)
+# Diese sollten niemals im Repository landen!
+*.tfvars
+*.tfvars.json
+
+# Lokale Override-Dateien für temporäre Anpassungen
+override.tf
+override.tf.json
+override.tofu
+override.tofu.json
+*_override.tf
+*_override.tf.json
+*_override.tofu
+*_override.tofu.json
+
+# CLI-Konfigurationsdateien
+.terraformrc
+terraform.rc
+
+# Ignoriere temporäre Plan-Dateien (z. B. tofu plan -out=tfplan)
+*tfplan*
+
+.idea
