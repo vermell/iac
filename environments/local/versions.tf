@@ -7,3 +7,7 @@ terraform {
     local  = { source = "hashicorp/local", version = "~> 2.5" }
   }
 }
+
+provider "docker" {}
+
+provider "talos" {}
