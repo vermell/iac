@@ -21,9 +21,9 @@ data "talos_machine_configuration" "controlplane" {
 }
 
 resource "docker_container" "controlplane" {
-  name    = "talos-controlplane"
-  image   = docker_image.talos.image_id
-  restart = "unless-stopped"
+  name       = "talos-controlplane"
+  image      = docker_image.talos.image_id
+  restart    = "unless-stopped"
   privileged = true # Required for nested containerization and mounting
 
   networks_advanced {
