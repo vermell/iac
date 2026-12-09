@@ -1,0 +1,35 @@
+terraform {
+  required_version = ">= 1.0.0"
+  required_providers {
+    kind = {
+      source  = "tehcyx/kind"
+      version = "~> 0.5.0"
+    }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.24"
+    }
+    helm = {
+      source  = "hashicorp/helm"
+      version = "~> 2.12"
+    }
+  }
+}
+
+provider "kind" {}
+
+provider "kubernetes" {
+  host                   = kind_cluster.capi_mgmt.endpoint
+  client_certificate     = kind_cluster.capi_mgmt.client_certificate
+  client_key             = kind_cluster.capi_mgmt.client_key
+  cluster_ca_certificate = kind_cluster.capi_mgmt.cluster_ca_certificate
+}
+
+provider "helm" {
+  kubernetes {
+    host                   = kind_cluster.capi_mgmt.endpoint
+    client_certificate     = kind_cluster.capi_mgmt.client_certificate
+    client_key             = kind_cluster.capi_mgmt.client_key
+    cluster_ca_certificate = kind_cluster.capi_mgmt.cluster_ca_certificate
+  }
+}
