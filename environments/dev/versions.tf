@@ -13,10 +13,15 @@ terraform {
       source  = "hashicorp/helm"
       version = "~> 2.12"
     }
+    local = {
+      source  = "hashicorp/local",
+      version = "~> 2.5"
+    }
   }
 }
 
 provider "kind" {}
+
 
 provider "kubernetes" {
   host                   = kind_cluster.capi_mgmt.endpoint
