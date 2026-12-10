@@ -20,38 +20,58 @@ resource "kind_cluster" "capi_mgmt" {
     }
   }
 }
-#
-# # 2. Cluster API Operator Komponenten
-# resource "kubernetes_namespace" "capi_operator" {
-#   depends_on = [kind_cluster.capi_mgmt]
-#   metadata { name = "capi-operator-system" }
-# }
-#
-# resource "helm_release" "capi_operator" {
-#   name       = "capi-operator"
-#   repository = "https://github.io"
-#   chart      = "cluster-api-operator"
-#   namespace  = kubernetes_namespace.capi_operator.metadata[0].name
-#   version    = "0.14.0"
-#
-#   set {
-#     name  = "core"
-#     value = "cluster-api"
-#   }
-#   set {
-#     name  = "bootstrap"
-#     value = "kubeadm"
-#   }
-#   set {
-#     name  = "controlPlane"
-#     value = "kubeadm"
-#   }
-#   set {
-#     name  = "infrastructure"
-#     value = "docker" # Standard für lokale KinD-Tests, bei Bedarf anpassen
-#   }
-# }
-#
+
+# 2. Cluster API Operator Komponenten
+resource "kubernetes_namespace" "capi_operator" {
+  depends_on = [kind_cluster.capi_mgmt]
+  metadata { name = "capi-operator-system" }
+}
+
+resource "helm_release" "capi_operator" {
+  name       = "capi-operator"
+  repository = "https://kubernetes-sigs.github.io/cluster-api-operator"
+  chart      = "cluster-api-operator"
+  version    = "0.30.1" # Aktuelle stabile Version des Operators
+  namespace  = kubernetes_namespace.capi_operator.metadata[0].name
+
+  depends_on = [helm_release.cert_manager]
+  # Der Operator benötigt die genauen Pfade zu den Sub-Objekten für die Komponenten:
+  set {
+    name  = "core.cluster-api.version"
+    value = "v1.14.0"
+  }
+
+  set {
+    name  = "bootstrap.kubeadm.version"
+    value = "v1.14.0"
+  }
+
+  set {
+    name  = "controlPlane.kubeadm.version"
+    value = "v1.14.0"
+  }
+
+  set {
+    name  = "infrastructure.docker.version"
+    value = "v1.14.0" # Standard für lokale KinD-Tests
+  }
+}
+
+resource "helm_release" "cert_manager" {
+  name             = "cert-manager"
+  repository       = "https://charts.jetstack.io"
+  chart            = "cert-manager"
+  version          = "v1.16.2" # Stabile cert-manager Version
+  namespace        = "cert-manager"
+  create_namespace = true
+
+  # Wichtig: Die CRDs (Certificate, Issuer, etc.) müssen mitinstalliert werden
+  set {
+    name  = "crds.enabled"
+    value = "true"
+  }
+}
+
 # # 3. Argo CD Komponenten
 # resource "kubernetes_namespace" "argocd" {
 #   depends_on = [kind_cluster.capi_mgmt]
