@@ -65,29 +65,26 @@ resource "helm_release" "cert_manager" {
   namespace        = "cert-manager"
   create_namespace = true
 
-  # Wichtig: Die CRDs (Certificate, Issuer, etc.) müssen mitinstalliert werden
   set {
     name  = "crds.enabled"
     value = "true"
   }
 }
 
-# # 3. Argo CD Komponenten
-# resource "kubernetes_namespace" "argocd" {
-#   depends_on = [kind_cluster.capi_mgmt]
-#   metadata { name = "argocd" }
-# }
-#
-# resource "helm_release" "argocd" {
-#   name       = "argocd"
-#   repository = "https://github.io"
-#   chart      = "argo-cd"
-#   namespace  = kubernetes_namespace.argocd.metadata[0].name
-#   version    = "7.7.0" # Stabile Argo-Version
-#
-#   # Deaktiviert TLS für den lokalen Ingress/Port-Forward (erleichtert lokales Testen)
-#   set {
-#     name  = "configs.params.server\\.insecure"
-#     value = "true"
-#   }
-# }
+resource "kubernetes_namespace" "argocd" {
+  depends_on = [kind_cluster.capi_mgmt]
+  metadata { name = "argocd" }
+}
+
+resource "helm_release" "argocd" {
+  name       = "argocd"
+  repository = "https://argoproj.github.io/argo-helm"
+  chart      = "argo-cd"
+  namespace  = kubernetes_namespace.argocd.metadata[0].name
+  version    = "10.20.9"
+
+  set {
+    name  = "configs.params.server\\.insecure"
+    value = "true"
+  }
+}
