@@ -1,0 +1,3 @@
+creation_rules:
+  - path_regex: .*\.json$
+    age: "age140a6lpw0aneu20x8j2j9dw3tx2wzqyl6nrc9ft9xs8em3yvkcgeq4vhy5k"

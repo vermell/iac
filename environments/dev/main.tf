@@ -81,6 +81,10 @@ resource "kubernetes_namespace" "argocd" {
   metadata { name = "argocd" }
 }
 
+data "sops_file" "my_secrets" {
+  source_file = "secrets.enc.json"
+}
+
 resource "helm_release" "argocd" {
   name       = "argocd"
   repository = "https://argoproj.github.io/argo-helm"
@@ -102,4 +106,9 @@ resource "helm_release" "argocd" {
     name  = "server.service.nodePort"
     value = "30080"
   }
+  set {
+    name  = "configs.secret.argocdServerAdminPassword"
+    value = data.sops_file.my_secrets.data["argocd_admin_bcrypt_hash"]
+  }
+
 }
