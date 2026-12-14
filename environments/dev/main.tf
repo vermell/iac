@@ -17,6 +17,11 @@ resource "kind_cluster" "capi_mgmt" {
             enable-admission-plugins: NodeRestriction
         EOT
       ]
+      extra_port_mappings {
+        container_port = 30080
+        host_port      = 8080
+        listen_address = "127.0.0.1"
+      }
     }
   }
 }
@@ -86,5 +91,15 @@ resource "helm_release" "argocd" {
   set {
     name  = "configs.params.server\\.insecure"
     value = "true"
+  }
+
+  set {
+    name  = "server.service.type"
+    value = "NodePort"
+  }
+
+  set {
+    name  = "server.service.nodePort"
+    value = "30080"
   }
 }
