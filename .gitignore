@@ -33,6 +33,6 @@ terraform.rc
 
 # Ignoriere temporäre Plan-Dateien (z. B. tofu plan -out=tfplan)
 *tfplan*
-
+*-cluster-config
 .idea
 kubeconfig
