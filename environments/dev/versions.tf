@@ -5,10 +5,6 @@ terraform {
       source  = "tehcyx/kind"
       version = "~> 0.5.0"
     }
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "~> 2.24"
-    }
     helm = {
       source  = "hashicorp/helm"
       version = "~> 2.12"
@@ -21,17 +17,32 @@ terraform {
       source  = "carlpett/sops"
       version = "~> 1.0"
     }
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.0"
+    }
+    cilium = {
+      source  = "littlejo/cilium"
+      version = "~> 0.4.0"
+    }
+
+    kubectl = {
+      source  = "alekc/kubectl"
+      version = "~> 2.1.0"
+    }
   }
 }
 
 provider "kind" {}
 
+provider "docker" {}
 
-provider "kubernetes" {
+provider "kubectl" {
   host                   = kind_cluster.mgmt_cluster.endpoint
   client_certificate     = kind_cluster.mgmt_cluster.client_certificate
   client_key             = kind_cluster.mgmt_cluster.client_key
   cluster_ca_certificate = kind_cluster.mgmt_cluster.cluster_ca_certificate
+  load_config_file       = false
 }
 
 provider "helm" {
@@ -41,4 +52,9 @@ provider "helm" {
     client_key             = kind_cluster.mgmt_cluster.client_key
     cluster_ca_certificate = kind_cluster.mgmt_cluster.cluster_ca_certificate
   }
+}
+
+
+provider "cilium" {
+  config_path = kind_cluster.mgmt_cluster.kubeconfig_path
 }
