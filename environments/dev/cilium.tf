@@ -31,6 +31,7 @@ resource "cilium" "default" {
         enabled = false
       }
     }
+    devices = "eth0"
     l2announcements = {
       enabled = true
     }
@@ -88,6 +89,7 @@ resource "kubectl_manifest" "cilium_l2_policy" {
       name = "kind-l2-policy"
     }
     spec = {
+      nodeSelector    = {}
       interfaces      = ["eth0"]
       externalIPs     = true
       loadBalancerIPs = true
